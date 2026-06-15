@@ -1,0 +1,22 @@
+---
+- hosts: log_servers
+  gather_facts: no
+
+  tasks:
+
+    - name: Build Docker image
+      shell: |
+        cd {{ playbook_dir }}/..
+        docker build -t log-health-checker .
+
+    - name: Create reports directory
+      shell: |
+        mkdir -p {{ playbook_dir }}/../reports
+
+    - name: Run Log Health Checker
+      shell: |
+        cd {{ playbook_dir }}/..
+        docker run --rm \
+        -v /var/log/syslog:/logs/syslog:ro \
+        -v $(pwd)/reports:/app/reports \
+        log-health-checker
